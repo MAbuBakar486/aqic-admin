@@ -1,0 +1,116 @@
+body {
+  margin: 0;
+  font-family: "Poppins", sans-serif;
+  background: #f5f7fb;
+  /* background-color: rgb(78, 74, 74); */
+}
+
+.login-container {
+  height: 100vh;
+  width: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-box {
+  background: #fff;
+  display: flex;
+  width: 900px;
+  max-width: 95%;
+  border-radius: 12px;
+  box-shadow: 0px 6px 20px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+/* Left side illustration */
+.login-illustration {
+  flex: 1;
+  background: #fafafa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  margin-bottom: 160px;
+}
+.login-illustration img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Right side form */
+.login-form {
+  flex: 1;
+  padding: 60px 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.login-form h2 {
+  margin-bottom: 30px;
+  font-size: 20px;
+  color: #333;
+}
+
+.input-group {
+  position: relative;
+  margin-bottom: 20px;
+}
+.input-group input {
+  width: 100%;
+  padding: 12px 40px 12px 15px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  outline: none;
+}
+.input-group .icon {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0.6;
+}
+
+.login-btn {
+  background: #7a3cff;
+  border: none;
+  color: white;
+  padding: 12px;
+  border-radius: 30px;
+  cursor: pointer;
+  font-weight: bold;
+  width: 100%;
+  transition: 0.3s;
+}
+.login-btn:hover {
+  background: #5c1fff;
+}
+
+.error-msg {
+  color: red;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.login-links {
+  margin-top: 20px;
+  font-size: 14px;
+}
+.login-links a {
+  display: block;
+  color: #7a3cff;
+  text-decoration: none;
+  margin: 4px 0;
+}
+.terms a:hover {
+  text-decoration: underline;
+}
+
+.terms {
+  margin-top: 30px;
+  font-size: 12px;
+  color: #666;
+  text-decoration: none;
+  margin: 20px 0;
+    justify-content: space-around;
+}

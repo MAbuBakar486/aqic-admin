@@ -1,0 +1,70 @@
+/* admin-resets.css  — import this last */
+html, body, #root { height: 100%;overflow-x: hidden; }
+body  { margin: 0; display: block;  }
+#root { max-width: none; margin: 0; padding: 0; text-align: left; }
+
+
+/* Admin layout root (wrap all admin UI in this) */
+.admin-layout {
+  --sidebar-w: 220px;
+  --sidebar-w-collapsed: 70px;
+  --navbar-h: 56px;
+  overflow-x: hidden; /* prevents accidental horizontal scroll that hides buttons */
+}
+.admin-layout.is-collapsed { --sidebar-w: var(--sidebar-w-collapsed); }
+
+/* Fixed top navbar */
+.admin-navbar {
+  position: fixed;
+  top: 0;
+  left: var(--sidebar-w);
+  right: 0;
+  height: var(--navbar-h);
+  z-index: 1000;
+  transition: left .25s ease;
+  background: #0d1321; /* dark navbar */
+  padding: 0; /* we'll control padding inside container */
+}
+
+/* Make the container a single flex row and prevent wrapping */
+.admin-navbar .container-fluid {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  flex-wrap: nowrap;    /* critical: prevent the row from wrapping */
+  padding-left: .75rem; /* small inner spacing */
+  padding-right: .75rem;
+}
+
+/* Collapse button: never shrink */
+.admin-navbar .btn-collapse {
+  flex: 0 0 auto;       /* don't grow, don't shrink */
+  margin-right: .5rem;
+}
+
+/* Search: can grow and shrink, but allow it to shrink below content */
+.admin-navbar .search-form {
+  flex: 1 1 auto;       /* grow, shrink as needed */
+  min-width: 0;         /* VERY IMPORTANT so it can shrink */
+  margin-right: .75rem;
+}
+
+/* Make the actual input take full width and allow shrinking */
+.admin-navbar .search-form .form-control {
+  width: 100%;
+  min-width: 0;         /* allow the element to shrink */
+}
+
+/* Right controls: never shrink and sit to the right */
+.admin-navbar .nav-right {
+  display: flex;
+  gap: .5rem;
+  align-items: center;
+  flex: 0 0 auto;       /* keep these visible, never shrink */
+  white-space: nowrap;
+}
+
+/* Shift navbar left when collapsed */
+.admin-layout.is-collapsed .admin-navbar {
+  left: var(--sidebar-w-collapsed);
+}

@@ -1,0 +1,48 @@
+.status-approved {
+  background: #e6f8ec;
+  color: #198754;
+}
+
+.status-rejected {
+  background: #fdecea;
+  color: #dc3545;
+}
+
+.status-pending {
+  background: #fff3cd;
+  color: #d39e00;
+}
+
+.table thead tr th {
+  padding-left: 16px;
+  padding-right: 20px;
+}
+
+.table tbody td {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.icon-btn {
+  border: 1px solid #ddd;
+  background: #fff;
+  padding: 6px 8px;
+  border-radius: 6px;
+  margin-left: 6px;
+  cursor: pointer;
+}
+
+.icon-btn.success {
+  color: #198754;
+}
+
+.icon-btn.danger {
+  color: #dc3545;
+}
+
+.badge.outline {
+  border: 1px solid #ddd;
+  background: transparent;
+  color: #555;
+}
+

@@ -1,0 +1,57 @@
+.shimmer {
+  position: relative;
+  overflow: hidden;
+  background: #1f2937;
+}
+
+.shimmer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -150px;
+  width: 150px;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.12),
+    transparent
+  );
+  animation: shimmer 1.2s infinite;
+}
+
+@keyframes shimmer {
+  100% {
+    left: 100%;
+  }
+}
+
+.shimmer-text {
+  height: 16px;
+  width: 120px;
+  border-radius: 4px;
+}
+
+.shimmer-small {
+  height: 12px;
+  width: 180px;
+  border-radius: 4px;
+}
+
+.shimmer-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+}
+
+.shimmer-line {
+  height: 12px;
+  width: 100%;
+  border-radius: 4px;
+}
+
+.shimmer-badge {
+  height: 20px;
+  width: 80px;
+  border-radius: 10px;
+}

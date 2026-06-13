@@ -1,0 +1,529 @@
+/* Sidebar */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  width: 220px;
+  background: #111;
+  transition: width 0.3s ease;
+  z-index: 1000;
+}
+
+.sidebar.collapsed {
+  width: 70px;
+}
+
+.sidebar-title.collapsed .title-text {
+  display: none;
+}
+
+.sidebar-menu .list-group-item {
+  background: transparent !important;
+  color: white !important;
+  border: none !important;
+  transition: all 0.3s ease;
+}
+
+.sidebar-menu .list-group-item:hover {
+  color: gold !important;
+  background: rgba(255, 215, 0, 0.1);
+}
+
+.sidebar-menu .list-group-item.active {
+  background: #0d6efd !important;
+  color: white !important;
+  border-color: #0d6efd !important;
+}
+
+/* Navbar fixed top */
+.navbar {
+margin-right: 70px;
+}
+
+.sidebar.collapsed~.navbar {
+  margin-right: 70px;
+}
+
+/* Main content area */
+.content {
+  margin-left: 220px;
+  margin-top: 20px;
+  padding: 20px;
+  transition: margin-left 0.3s ease;
+}
+
+.sidebar.collapsed~.content {
+  margin-left: 70px;
+}
+
+
+
+/* Screen Too Small */
+.screen-warning {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  text-align: center;
+  background: #1f1f1f;
+  color: #fff;
+  padding: 20px;
+}
+
+.warning-box h2 {
+  margin-top: 20px;
+  font-size: 1.8rem;
+  font-weight: bold;
+}
+
+.warning-box p {
+  font-size: 1rem;
+  color: #ccc;
+}
+
+/* Monitor frame */
+.monitor {
+  width: 300px;
+  height: 200px;
+  background: #333;
+  border-radius: 8px;
+  position: relative;
+  margin: 0 auto 20px;
+  overflow: hidden;
+}
+
+.monitor-screen {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background: #222;
+}
+
+/* Phone inside monitor */
+.phone {
+  width: 40px;
+  height: 80px;
+  background: #eee;
+  border-radius: 6px;
+  margin: 40px auto;
+}
+
+/* Red cross overlay */
+.red-cross {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 100px;
+  color: red;
+  font-weight: bold;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* Monitor stand */
+.monitor-stand {
+  width: 80px;
+  height: 20px;
+  background: #444;
+  margin: 10px auto 0;
+  border-radius: 4px;
+}
+
+
+
+/* ================= LUXURIOUS DARK MODE OVERRIDES ================= */
+html,
+body,
+#root,
+#app-container,
+.admin-layout,
+.content,
+.container-fluid {
+  background-color: #0b0f19 !important;
+  color: #e2e8f0 !important;
+}
+
+body {
+  background-color: #0b0f19 !important;
+  color: #e2e8f0;
+  font-family: 'Poppins', 'Inter', sans-serif;
+}
+
+/* Sidebar premium styling */
+.sidebar {
+  background: #080c14 !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.sidebar-title {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.sidebar-menu .list-group-item {
+  color: #94a3b8 !important;
+  font-weight: 500;
+  padding: 12px 20px;
+}
+
+.sidebar-menu .list-group-item:hover {
+  color: #fbbf24 !important; /* Gold hover */
+  background: rgba(251, 191, 36, 0.05) !important;
+}
+
+.sidebar-menu .list-group-item.active {
+  background: linear-gradient(90deg, rgba(251, 191, 36, 0.15) 0%, rgba(251, 191, 36, 0.02) 100%) !important;
+  color: #fbbf24 !important;
+  border-left: 3px solid #fbbf24 !important;
+  border-radius: 0;
+}
+
+/* Navbar overrides */
+.admin-navbar,
+.navbar,
+.navbar-light,
+.navbar-dark,
+.bg-white,
+.bg-light {
+  background-color: #0d1321 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Cards & Containers */
+.card,
+.modal-content,
+.dropdown-menu {
+  background: #111827 !important; /* Sleek dark card */
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3) !important;
+  border-radius: 16px !important;
+}
+
+/* Override card header/footer colors to blend in */
+.card-header,
+.card-footer,
+.modal-header,
+.modal-footer {
+  background: transparent !important;
+  border-color: rgba(255, 255, 255, 0.05) !important;
+  color: #f8fafc !important;
+}
+
+/* Headings and Typography */
+h1, h2, h3, h4, h5, h6, .card-title, .modal-title {
+  color: #f8fafc !important;
+  font-weight: 600;
+}
+
+/* Fix text-dark and similar utilities */
+.text-dark,
+.text-black,
+body .text-dark,
+body .text-black {
+  color: #f8fafc !important;
+}
+
+.text-muted,
+body .text-muted,
+body .text-secondary {
+  color: #94a3b8 !important;
+}
+
+.bg-white,
+.bg-light,
+.bg-light-subtle,
+body .bg-white,
+body .bg-light,
+body .bg-light-subtle {
+  background-color: #111827 !important;
+}
+
+/* Table styling */
+.table {
+  color: #e2e8f0 !important;
+  border-color: rgba(255, 255, 255, 0.05) !important;
+  background-color: transparent !important;
+}
+
+.table th,
+.table td {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+  padding: 16px 12px;
+  background-color: transparent !important;
+  color: #e2e8f0 !important;
+}
+
+.table thead th {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  color: #94a3b8 !important;
+  font-weight: 600;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.table tbody tr {
+  background-color: rgba(255, 255, 255, 0.03) !important;
+}
+
+.table-hover tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.table-responsive,
+.table-responsive .table {
+  background-color: transparent !important;
+}
+
+/* Inputs and Forms */
+.form-control,
+.form-select,
+.input-group-text {
+  background-color: #1f2937 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.placeholder,
+.placeholder-glow .placeholder {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  opacity: 1 !important;
+}
+
+/* Force dark containers and other white surfaces */
+.main-content,
+.content,
+.container-fluid,
+.table-responsive,
+.custom-tooltip,
+.notification-panel,
+.notification-item,
+.badge,
+.dropdown-menu,
+.modal-content,
+.card,
+.card-body,
+.navbar,
+.admin-navbar,
+.table,
+.table-hover,
+.table thead,
+.table tbody tr,
+.form-control,
+.form-select,
+.input-group-text,
+.btn,
+.dropdown-item,
+.list-group-item {
+  background-color: #0d1321 !important;
+  color: #e2e8f0 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.notification-item {
+  background-color: #111827 !important;
+}
+
+.custom-tooltip {
+  background-color: rgba(15, 23, 42, 0.95) !important;
+  color: #e2e8f0 !important;
+}
+
+.btn {
+  box-shadow: none !important;
+}
+
+.table td,
+.table th {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Inline white backgrounds get dark mode too */
+[style*="background-color: #fff"],
+[style*="background-color: white"],
+[style*="background-color: #f8fafc"],
+[style*="background-color: #f1f5f9"],
+[style*="background-color: #fff3cd"],
+[style*="background: #fff"],
+[style*="background: white"],
+[style*="background: #f8fafc"],
+[style*="background: #f1f5f9"],
+[style*="background: #fff3cd"] {
+  background-color: #0d1321 !important;
+  color: #e2e8f0 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.form-control:focus,
+.form-select:focus {
+  background-color: #1f2937 !important;
+  border-color: #fbbf24 !important; /* Gold focus border */
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.15) !important;
+  color: #fff !important;
+}
+
+.form-control[readonly] {
+  background-color: rgba(255, 255, 255, 0.03) !important;
+  color: #94a3b8 !important;
+}
+
+/* Button overrides for dark mode compatibility */
+.btn-primary,
+.btn-outline-primary {
+  background-color: #2563eb !important;
+  border-color: #2563eb !important;
+  color: #fff !important;
+}
+.btn-outline-secondary,
+.btn-secondary {
+  background-color: transparent !important;
+  color: #e2e8f0 !important;
+  border-color: rgba(148, 163, 184, 0.25) !important;
+}
+.btn-outline-success,
+.btn-success {
+  background-color: #16a34a !important;
+  border-color: #16a34a !important;
+  color: #fff !important;
+}
+.btn-outline-danger,
+.btn-danger {
+  background-color: #dc2626 !important;
+  border-color: #dc2626 !important;
+  color: #fff !important;
+}
+
+.avatar {
+  width: 45px;
+  height: 45px;
+  background-color: #fbbf24;
+  color: #0b0f19;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+}
+
+/* Dropdown styling */
+.dropdown-item {
+  color: #e2e8f0 !important;
+  transition: all 0.2s;
+}
+
+.dropdown-item:hover {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+  color: #fff !important;
+}
+
+/* Custom tabs premium design */
+.custom-tabs.nav-tabs {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.custom-tabs.nav-tabs .nav-link {
+  background: transparent !important;
+  border: none !important;
+  color: #94a3b8 !important;
+  font-weight: 600;
+  padding: 12px 20px;
+  position: relative;
+}
+
+.custom-tabs.nav-tabs .nav-link:hover {
+  color: #fff !important;
+}
+
+.custom-tabs.nav-tabs .nav-link.active {
+  color: #fbbf24 !important;
+  background: transparent !important;
+}
+
+.custom-tabs.nav-tabs .nav-link.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 10%;
+  right: 10%;
+  height: 3px;
+  background: #fbbf24;
+  border-radius: 3px;
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+}
+
+/* Stats cards in dashboard */
+.stat-card-hover {
+  background: rgba(17, 24, 39, 0.65) !important;
+  border: 1px solid rgba(255, 255, 255, 0.04) !important;
+  border-radius: 18px !important;
+  backdrop-filter: blur(10px);
+}
+
+.stat-card-hover:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4) !important;
+  border-color: rgba(251, 191, 36, 0.3) !important;
+}
+
+/* Make sure inner icons in StatCard are properly visible and styled */
+.stat-card-hover .rounded-pill {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+}
+
+/* Profiles & Comparison Cards */
+.compare-card,
+.profile-form {
+  background-color: #111827 !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border-radius: 16px !important;
+  color: #e2e8f0 !important;
+}
+
+.avatar-lg {
+  width: 70px;
+  height: 70px;
+  font-size: 24px;
+  border-radius: 50%;
+  background-color: #1f2937 !important;
+  border: 2px solid rgba(255, 255, 255, 0.1) !important;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+/* Modals */
+.modal-backdrop {
+  background-color: #04060b !important;
+  opacity: 0.8 !important;
+}
+
+.modal-content {
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Custom Tooltip in charts */
+.custom-tooltip,
+.recharts-default-tooltip {
+  background-color: #111827 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3) !important;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0b0f19;
+}
+::-webkit-scrollbar-thumb {
+  background: #1f2937;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #374151;
+}
