@@ -147,6 +147,8 @@ export default function Dashboard({ setActivePage }) {
   const [studentAtt, setStudentAtt] = useState({ present: 0, absent: 0, leave: 0 });
   const [activities, setActivities] = useState([]);
   const [weeklyData, setWeeklyData] = useState([]);
+  const [monthlyEarnings, setMonthlyEarnings] = useState(0);
+  const [topTeachers, setTopTeachers] = useState([]);
 
   /* ================= FETCH DATA (REAL-TIME) ================= */
   useEffect(() => {
@@ -182,6 +184,49 @@ export default function Dashboard({ setActivePage }) {
         // Update Basic Stats
         setStats({ teachers: tCount, students: sCount, pendingRequests: pendingLeaves });
 
+        // ---------------------------------------------------------
+        // FETCH FINANCE SUMMARY AND TEACHER PROGRESS
+        const loadFinanceSummary = async () => {
+          try {
+            const summaryRef = doc(db, "finance_summary", monthKey);
+            const summarySnap = await getDoc(summaryRef);
+            const summary = summarySnap.exists() ? summarySnap.data() : null;
+            if (summary) {
+              setMonthlyEarnings(summary.balance ?? 0);
+            }
+          } catch (err) {
+            console.error("Error loading finance summary:", err);
+          }
+        };
+
+        const loadTeacherProgress = async () => {
+          try {
+            const progressData = await Promise.all(teachersList.map(async (t) => {
+              const summaryRef = doc(db, "teachers", t.id, "clock_logs", monthKey, "summary", "monthly_summary");
+              const summarySnap = await getDoc(summaryRef);
+              const summary = summarySnap.exists() ? summarySnap.data() : {};
+              return {
+                id: t.id,
+                name: t.name || `Teacher ${t.id}`,
+                attendancePct: Number(summary.attendancePct ?? summary.attendancePct ?? 0),
+              };
+            }));
+
+            const topThree = progressData
+              .sort((a, b) => b.attendancePct - a.attendancePct)
+              .slice(0, 3)
+              .map((item, index) => ({
+                ...item,
+                classLabel: `Class ${String.fromCharCode(65 + index)}`
+              }));
+
+            setTopTeachers(topThree);
+          } catch (err) {
+            console.error("Error loading teacher progress:", err);
+          }
+        };
+
+        await Promise.all([loadFinanceSummary(), loadTeacherProgress()]);
 
         // ---------------------------------------------------------
         // FETCH WEEKLY HISTORY (Last 7 Days)
@@ -588,26 +633,47 @@ export default function Dashboard({ setActivePage }) {
       <div className="row g-4 mb-5">
         <div className="col-lg-8">
           <div className="card border-0 shadow-sm h-100 rounded-4">
-            <div className="card-header bg-transparent border-0 py-4 px-4 d-flex justify-content-between align-items-center">
-              <h6 className="fw-bold m-0 text-dark">Class Attendance Loading</h6>
-              <FaEllipsisH className="text-muted" />
+            <div className="card-header bg-transparent border-0 py-4 px-4 d-flex justify-content-between align-items-center" style={{ cursor: 'pointer' }} onClick={() => setActivePage && setActivePage("Contacts") }>
+              <h6 className="fw-bold m-0 text-dark">Class Attendance Progress</h6>
+              <FaEllipsisH className="text-muted" style={{ cursor: 'pointer' }} />
             </div>
             <div className="card-body px-4 pt-0">
               <div className="d-flex flex-column gap-3">
-                {[1, 2, 3].map(i => (
-                  <div key={i} className="d-flex align-items-center gap-3">
-                    <div className="spinner-border spinner-border-sm text-primary flex-shrink-0" role="status"></div>
-                    <div className="w-100">
-                      <div className="d-flex justify-content-between mb-1">
-                        <span className="small fw-bold text-dark">Class {String.fromCharCode(64 + i)}</span>
-                        <span className="small text-muted">Syncing...</span>
+                {topTeachers.length > 0 ? (
+                  topTeachers.map((teacher, index) => (
+                    <div key={teacher.id} className="d-flex align-items-center gap-3">
+                      <div className="flex-shrink-0 rounded-circle bg-primary-subtle d-flex align-items-center justify-content-center" style={{ width: 34, height: 34 }}>
+                        <span className="fw-bold text-primary" style={{ fontSize: 12 }}>{String.fromCharCode(65 + index)}</span>
                       </div>
-                      <div className="progress" style={{ height: 6 }}>
-                        <div className="progress-bar progress-bar-striped progress-bar-animated bg-primary" style={{ width: `${30 * i}%` }}></div>
+                      <div className="w-100">
+                        <div className="d-flex justify-content-between mb-1">
+                          <span className="small fw-bold text-dark">Teacher - {teacher.name}</span>
+                          <span className="small text-muted">{teacher.attendancePct}%</span>
+                        </div>
+                        <div className="progress" style={{ height: 6 }}>
+                          <div className="progress-bar bg-primary" style={{ width: `${teacher.attendancePct}%` }}></div>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  ))
+                ) : (
+                  <> 
+                    {[1, 2, 3].map(i => (
+                      <div key={i} className="d-flex align-items-center gap-3">
+                        <div className="spinner-border spinner-border-sm text-primary flex-shrink-0" role="status"></div>
+                        <div className="w-100">
+                          <div className="d-flex justify-content-between mb-1">
+                            <span className="small fw-bold text-dark">Class {String.fromCharCode(64 + i)}</span>
+                            <span className="small text-muted">Syncing...</span>
+                          </div>
+                          <div className="progress" style={{ height: 6 }}>
+                            <div className="progress-bar progress-bar-striped progress-bar-animated bg-primary" style={{ width: `${30 * i}%` }}></div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -622,7 +688,7 @@ export default function Dashboard({ setActivePage }) {
               <div>
                 <div className="badge bg-white bg-opacity-25 backdrop-blur mb-3">Monthly Report</div>
                 <h5 className="fw-normal opacity-75">Total Earnings</h5>
-                <h2 className="display-4 fw-bold mb-0 text-white">$12,450</h2>
+                <h2 className="display-4 fw-bold mb-0 text-white">PKR {monthlyEarnings.toLocaleString()}</h2>
               </div>
               <div>
                 <div className="d-flex align-items-center gap-2 mb-2 text-white-50 small">

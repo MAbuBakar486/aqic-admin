@@ -133,6 +133,11 @@ export const addTransaction = async (transaction) => {
       ...transaction,
       createdAt: Timestamp.now()
     });
+
+    if (transaction.category === "salary" && transaction.teacherId && transaction.salaryMonth) {
+      const salaryRef = doc(db, "teachers", transaction.teacherId, "salary_records", transaction.salaryMonth);
+      await setDoc(salaryRef, { isSalaryGave: true }, { merge: true });
+    }
     
     // Recalculate summary
     const monthKey = getMonthKeyFromDate(transaction.date);
@@ -165,9 +170,13 @@ export const updateTransaction = async (id, updatedTransaction, oldMonthKey) => 
 };
 
 // Delete Transaction
-export const deleteTransaction = async (id, date) => {
+export const deleteTransaction = async (id, date, transactionData = null) => {
   try {
     const docRef = doc(db, "finance", id);
+    if (transactionData?.category === "salary" && transactionData.teacherId && transactionData.salaryMonth) {
+      const salaryRef = doc(db, "teachers", transactionData.teacherId, "salary_records", transactionData.salaryMonth);
+      await setDoc(salaryRef, { isSalaryGave: false }, { merge: true });
+    }
     await deleteDoc(docRef);
 
     // Recalculate summary

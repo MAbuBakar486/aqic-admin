@@ -15,16 +15,16 @@ const Navbar = ({ collapsed, setCollapsed, setActivePage }) => {
   const notificationRef = useRef(null);
   const bellRef = useRef(null);
   const [showNotifications, setShowNotifications] = useState(false);
-  const [admin, setAdmin] = useState({ name: "Admin User", username: "admin@madani.com", role: "admin" });
+  const [admin, setAdmin] = useState({ name: "Admin User", username: "admin@gmail.com", role: "admin" });
 
   // 1. Real-time Admin Data Listener
   useEffect(() => {
-    const unsub = onSnapshot(doc(db, "admin", "iQQVtAjj7wLiGk2plFNF"), (doc) => {
+    const unsub = onSnapshot(doc(db, "admin", "OlOEBtG2Qe81PmRHbRLk"), (doc) => {
       if (doc.exists()) {
         const data = doc.data();
         setAdmin({
           name: data.name || "Admin",
-          username: data.username || "admin@madani.com",
+          username: data.username || "admin@gmail.com",
           role: data.role
         });
       }

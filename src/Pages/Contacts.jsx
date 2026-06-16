@@ -8,6 +8,7 @@ import {
   getDoc,
 } from "firebase/firestore";
 import { db } from "./firebase";
+import { recalcTeacherMonthlySalary } from "./salaryUtils";
 import { Modal, Button, Form, Tab, Tabs, Dropdown } from "react-bootstrap";
 import { ThreeDotsVertical, Person, Book, PieChart, BarChartLine } from "react-bootstrap-icons";
 import "../assets/css/shimmer.css";
@@ -35,6 +36,70 @@ const getStatusColor = (status) => {
     default:
       return "secondary";
   }
+};
+
+const formatTime = (value) => {
+  if (!value && value !== 0) return "-";
+  if (typeof value === "string") {
+    const parsed = parseTimeString(value);
+    if (parsed) return parsed.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    return value;
+  }
+  if (value?.seconds) return new Date(value.seconds * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  if (value instanceof Date) return value.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  return String(value);
+};
+
+const parseTimeString = (timeStr) => {
+  if (!timeStr) return null;
+  const normalized = timeStr.trim();
+  const direct = Date.parse(normalized);
+  if (!Number.isNaN(direct)) return new Date(direct);
+  const match = normalized.match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i);
+  if (!match) return null;
+  let hour = Number(match[1]);
+  const minute = Number(match[2]);
+  const ampm = match[3]?.toLowerCase();
+  if (ampm) {
+    if (ampm === "pm" && hour < 12) hour += 12;
+    if (ampm === "am" && hour === 12) hour = 0;
+  }
+  const d = new Date();
+  d.setHours(hour, minute, 0, 0);
+  d.setSeconds(0);
+  d.setMilliseconds(0);
+  return d;
+};
+
+const computeAutoClockOutValue = (timeValue, minutesToAdd = 450) => {
+  const parsed = parseTimeString(timeValue);
+  if (!parsed) return "";
+  parsed.setMinutes(parsed.getMinutes() + minutesToAdd);
+  return `${String(parsed.getHours()).padStart(2, "0")}:${String(parsed.getMinutes()).padStart(2, "0")}`;
+};
+
+const toTimeInputValue = (value) => {
+  if (!value) return "";
+  if (typeof value === "string") {
+    const parsed = parseTimeString(value);
+    if (!parsed) return "";
+    return `${String(parsed.getHours()).padStart(2, "0")}:${String(parsed.getMinutes()).padStart(2, "0")}`;
+  }
+  if (value?.seconds) {
+    const parsed = new Date(value.seconds * 1000);
+    return `${String(parsed.getHours()).padStart(2, "0")}:${String(parsed.getMinutes()).padStart(2, "0")}`;
+  }
+  if (value instanceof Date) {
+    return `${String(value.getHours()).padStart(2, "0")}:${String(value.getMinutes()).padStart(2, "0")}`;
+  }
+  return "";
+};
+
+const formatTimeForSave = (value) => {
+  if (!value) return "";
+  const parsed = parseTimeString(value);
+  if (!parsed) return value;
+  return parsed.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 };
 
 /* ================= COMPONENTS ================= */
@@ -223,6 +288,10 @@ export default function Contacts() {
   const [selectedRecord, setSelectedRecord] = useState(null);
   const [newStatus, setNewStatus] = useState("present");
   const [remarks, setRemarks] = useState("");
+  const [clockIn, setClockIn] = useState("");
+  const [clockOut, setClockOut] = useState("");
+  const [arrivalTime, setArrivalTime] = useState("");
+  const [departureTime, setDepartureTime] = useState("");
   const [updating, setUpdating] = useState(false);
 
   /* ================= DOWNLOAD DATA ================= */
@@ -232,6 +301,7 @@ export default function Contacts() {
 
     try {
       const teacherSnap = await getDocs(collection(db, "teachers"));
+      const holidaySnap = await getDocs(collection(db, "holidays"));
 
       const tList = [];
       const sList = [];
@@ -259,9 +329,9 @@ export default function Contacts() {
           name: tData.name,
           subject: tData.subject || "N/A",
           pic: tData.pic,
-          status: log.status || "absent",
-          clockIn: log.clockIn || "-",
-          clockOut: log.clockOut || "-",
+          status: log.status || "not present yet",
+          clockIn: formatTime(log.clockIn || log.clockInAt),
+          clockOut: formatTime(log.clockOut || log.clockOutAt),
           remarks: log.remarks || "",
           attendancePct: summary.attendancePct || 0,
           presentDays: summary.presentDays || 0,
@@ -269,13 +339,28 @@ export default function Contacts() {
           leaveDays: summary.leaveDays || 0,
         });
 
-        const studentsRef = collection(db, "teachers", tId, "student1");
-        const studentsSnap = await getDocs(studentsRef);
+        const studentCollections = ["student", "student1"];
+        let studentsSnap = null;
+        let studentCollectionName = "student";
+
+        for (const collectionName of studentCollections) {
+          const candidateSnap = await getDocs(collection(db, "teachers", tId, collectionName));
+          if (!candidateSnap.empty) {
+            studentsSnap = candidateSnap;
+            studentCollectionName = collectionName;
+            break;
+          }
+        }
+
+        if (!studentsSnap) {
+          studentsSnap = await getDocs(collection(db, "teachers", tId, "student"));
+          studentCollectionName = "student";
+        }
 
         for (const sDoc of studentsSnap.docs) {
           const sData = sDoc.data();
           const sId = sDoc.id;
-          const sAttRef = doc(db, "teachers", tId, "student1", sId, "studentsattendance", dateKey);
+          const sAttRef = doc(db, "teachers", tId, studentCollectionName, sId, "studentsattendance", dateKey);
           const sAttSnap = await getDoc(sAttRef);
           const sAtt = sAttSnap.exists() ? sAttSnap.data() : {};
 
@@ -283,37 +368,39 @@ export default function Contacts() {
             id: sId,
             teacherId: tId,
             teacherName: tData.name,
-            name: sData.StudentName,
+            name: sData.StudentName || sData.name || "Unknown",
             class: sData.studentClass || sData.Class || "N/A",
-            pic: sData.studentPic,
-            status: sAtt.status || "absent",
-            arrival: sAtt.arrivalTime || "-",
-            departure: sAtt.departureTime || "-",
+            pic: sData.studentPic || "",
+            status: sAtt.status || "not present yet",
+            arrival: formatTime(sAtt.arrivalTime),
+            departure: formatTime(sAtt.departureTime),
+            arrivalTimeRaw: sAtt.arrivalTime || sAtt.arrival || "",
+            departureTimeRaw: sAtt.departureTime || sAtt.departure || "",
             remarks: sAtt.remarks || "",
+            studentCollectionName,
           });
         }
       }
 
-      // After processing teachers and their student1 subcollections, also fetch any top-level students collection as fallback
       const topStudentsSnap = await getDocs(collection(db, "students"));
-      topStudentsSnap.docs.forEach(doc => {
-        const sData = doc.data();
-        const sId = doc.id;
+      topStudentsSnap.docs.forEach((docItem) => {
+        const sData = docItem.data();
+        const sId = docItem.id;
         sList.push({
           id: sId,
           teacherId: sData.teacherId || "",
           teacherName: sData.teacherName || "",
-          name: sData.StudentName || sData.name || "",
+          name: sData.StudentName || sData.name || "Unknown",
           class: sData.studentClass || sData.Class || "N/A",
           pic: sData.studentPic || "",
-          status: sData.status || "absent",
-          arrival: sData.arrivalTime || "-",
-          departure: sData.departureTime || "-",
+          status: sData.status || "not present yet",
+          arrival: formatTime(sData.arrivalTime),
+          departure: formatTime(sData.departureTime),
           remarks: sData.remarks || "",
         });
       });
 
-      setHolidaysData(holidaySnap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+      setHolidaysData(holidaySnap.docs.map((docItem) => ({ id: docItem.id, ...docItem.data() })));
 
       setTimeout(() => {
         setTeachersData(tList);
@@ -337,6 +424,11 @@ export default function Contacts() {
     setSelectedRecord({ ...record, type });
     setNewStatus(record.status?.toLowerCase() || "present");
     setRemarks(record.remarks || "");
+    const initialClockIn = toTimeInputValue(record.clockIn || record.clockInAt);
+    setClockIn(initialClockIn);
+    setClockOut(initialClockIn ? computeAutoClockOutValue(initialClockIn) : toTimeInputValue(record.clockOut || record.clockOutAt));
+    setArrivalTime(toTimeInputValue(record.arrivalTimeRaw || record.arrival || record.arrivalTime));
+    setDepartureTime(toTimeInputValue(record.departureTimeRaw || record.departure || record.departureTime));
     setShowModal(true);
   };
 
@@ -368,12 +460,50 @@ export default function Contacts() {
     try {
       if (selectedRecord.type === "teacher") {
         const ref = doc(db, "teachers", selectedRecord.id, "clock_logs", monthKey, "daily_logs", dateKey);
-        await setDoc(ref, { status: newStatus, remarks: remarks, updatedAt: new Date(), date: new Date() }, { merge: true });
-        setTeachersData(prev => prev.map(t => t.id === selectedRecord.id ? { ...t, status: newStatus, remarks } : t));
+        const payload = {
+          status: newStatus,
+          remarks,
+          updatedAt: new Date(),
+          date: new Date(),
+        };
+
+        if (clockIn) {
+          payload.clockIn = formatTimeForSave(clockIn);
+          const parsedClockIn = parseTimeString(clockIn);
+          if (parsedClockIn) payload.clockInAt = parsedClockIn;
+          const autoClockOut = computeAutoClockOutValue(clockIn);
+          if (autoClockOut) {
+            payload.clockOut = formatTimeForSave(autoClockOut);
+            const parsedClockOut = parseTimeString(autoClockOut);
+            if (parsedClockOut) payload.clockOutAt = parsedClockOut;
+          }
+        }
+
+        await setDoc(ref, payload, { merge: true });
+        await recalcTeacherMonthlySalary(selectedRecord.id, monthKey);
+        await fetchData();
+        setShowModal(false);
+        return;
       } else {
-        const ref = doc(db, "teachers", selectedRecord.teacherId, "student1", selectedRecord.id, "studentsattendance", dateKey);
-        await setDoc(ref, { status: newStatus, remarks: remarks, date: dateKey, updatedAt: new Date() }, { merge: true });
-        setStudentsData(prev => prev.map(s => s.id === selectedRecord.id ? { ...s, status: newStatus, remarks } : s));
+        const collectionName = selectedRecord?.studentCollectionName || "student";
+        const ref = doc(db, "teachers", selectedRecord.teacherId, collectionName, selectedRecord.id, "studentsattendance", dateKey);
+        const payload = {
+          status: newStatus,
+          remarks,
+          date: dateKey,
+          updatedAt: new Date(),
+        };
+        if (arrivalTime) payload.arrivalTime = formatTimeForSave(arrivalTime);
+        if (departureTime) payload.departureTime = formatTimeForSave(departureTime);
+
+        await setDoc(ref, payload, { merge: true });
+        setStudentsData((prev) => prev.map((s) => s.id === selectedRecord.id ? {
+          ...s,
+          status: newStatus,
+          remarks,
+          arrival: arrivalTime ? formatTimeForSave(arrivalTime) : s.arrival,
+          departure: departureTime ? formatTimeForSave(departureTime) : s.departure,
+        } : s));
       }
       setShowModal(false);
     } catch (err) {
@@ -552,6 +682,58 @@ export default function Contacts() {
             <label className="form-label">Select Status</label>
             <div className="d-flex gap-2">{['present', 'absent', 'leave'].map(status => <Button key={status} variant={newStatus === status ? getStatusColor(status) : `outline-${getStatusColor(status)}`} className="text-capitalize flex-grow-1" onClick={() => setNewStatus(status)}>{status}</Button>)}</div>
           </div>
+          {newStatus === "present" && selectedRecord?.type === "teacher" && (
+            <div className="row g-3 mb-3">
+              <div className="col">
+                <label className="form-label">Clock In</label>
+                <Form.Control
+                  type="time"
+                  placeholder="09:36"
+                  value={clockIn}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setClockIn(value);
+                    setClockOut(value ? computeAutoClockOutValue(value) : "");
+                  }}
+                />
+                <small className="text-muted">Pick or type time; clock out is calculated automatically.</small>
+              </div>
+              <div className="col">
+                <label className="form-label">Clock Out</label>
+                <Form.Control
+                  type="time"
+                  placeholder="17:24"
+                  value={clockOut}
+                  disabled
+                />
+                <small className="text-muted">Auto-calculated from clock in + 7.5 hours.</small>
+              </div>
+            </div>
+          )}
+          {newStatus === "present" && selectedRecord?.type === "student" && (
+            <div className="row g-3 mb-3">
+              <div className="col">
+                <label className="form-label">Arrival Time</label>
+                <Form.Control
+                  type="time"
+                  placeholder="08:10"
+                  value={arrivalTime}
+                  onChange={(e) => setArrivalTime(e.target.value)}
+                />
+                <small className="text-muted">Pick or type time; a clock picker appears in supported browsers.</small>
+              </div>
+              <div className="col">
+                <label className="form-label">Departure Time</label>
+                <Form.Control
+                  type="time"
+                  placeholder="17:10"
+                  value={departureTime}
+                  onChange={(e) => setDepartureTime(e.target.value)}
+                />
+                <small className="text-muted">Pick or type time; a clock picker appears in supported browsers.</small>
+              </div>
+            </div>
+          )}
           <div className="mb-3"><label className="form-label">Remarks <span className="text-danger">*</span></label><Form.Control as="textarea" rows={3} value={remarks} onChange={e => setRemarks(e.target.value)} /></div>
         </Modal.Body>
         <Modal.Footer><Button variant="secondary" onClick={() => setShowModal(false)}>Cancel</Button><Button variant="primary" onClick={handleSaveStatus} disabled={updating}>{updating ? "Saving..." : "Save Changes"}</Button></Modal.Footer>

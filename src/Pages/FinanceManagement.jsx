@@ -425,7 +425,7 @@ export default function FinanceManagement() {
   const handleDelete = async (tx) => {
     if (window.confirm("Are you sure you want to delete this transaction?")) {
       try {
-        await deleteTransaction(tx.id, tx.date);
+        await deleteTransaction(tx.id, tx.date, tx);
         toast.success("Transaction deleted successfully!");
       } catch (err) {
         console.error(err);

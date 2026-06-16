@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { collection, getDocs } from "firebase/firestore";
+import { collection, getDocs, doc, getDoc } from "firebase/firestore";
 import { db } from "./firebase";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, LineChart, Line } from "recharts";
 
@@ -48,13 +48,14 @@ export default function Analytics() {
 
     const records = [];
     for (const teacher of teacherList) {
-      const salarySnap = await getDocs(collection(db, "teachers", teacher.id, "salary_records"));
-      salarySnap.forEach((docSnap) => {
-        const data = docSnap.data();
-        if (data.month) {
-          records.push({ teacherId: teacher.id, teacherName: teacher.name, ...data });
+      for (const monthKey of months) {
+        const summaryRef = doc(db, "teachers", teacher.id, "clock_logs", monthKey, "summary", "monthly_summary");
+        const summarySnap = await getDoc(summaryRef);
+        if (summarySnap.exists()) {
+          const data = summarySnap.data();
+          records.push({ teacherId: teacher.id, teacherName: teacher.name, month: monthKey, ...data });
         }
-      });
+      }
     }
 
     setSalaryRecords(records);
@@ -69,7 +70,7 @@ export default function Analytics() {
     return months.map((monthKey) => {
       const monthRecords = salaryRecords.filter((record) => record.month === monthKey);
       const filteredRecords = selectedTeacher === "all" ? monthRecords : monthRecords.filter((record) => record.teacherId === selectedTeacher);
-      const totalNet = filteredRecords.reduce((sum, record) => sum + (Number(record.salaryAmount) || 0), 0);
+      const totalNet = filteredRecords.reduce((sum, record) => sum + (Number(record.netSalary || record.salaryAmount) || 0), 0);
       const totalHours = filteredRecords.reduce((sum, record) => sum + (Number(record.payableHours) || 0), 0);
       const totalAttendance = filteredRecords.reduce((sum, record) => sum + (Number(record.attendancePct) || 0), 0);
       return {
